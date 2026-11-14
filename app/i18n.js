@@ -42,7 +42,7 @@ export const translations = {
       demo: { label: 'Example preview', raceName: 'Las Vegas Grand Prix', detail: 'Nov 19–21 · Las Vegas · Las Vegas Strip Circuit · race countdown', countdown: 'race countdown', qualifying: 'Qualifying Fri', race: 'Race Sat' },
       stats: [
         { value: '16', label: 'series covered' },
-        { value: '19', label: 'slash commands' },
+        { value: '20', label: 'slash commands' },
         { key: 'users', value: fmt(liveStats.users, 'en-US'), count: liveStats.users, one: 'user*', other: 'users*' },
         { key: 'guilds', value: fmt(liveStats.guilds, 'en-US'), count: liveStats.guilds, one: 'server', other: 'servers' },
       ],
@@ -115,8 +115,8 @@ export const translations = {
       },
       commands: {
         kicker: 'Commands',
-        title: '19 top-level slash commands',
-        text: '19 top-level commands include direct series shortcuts and variants for /standings, /channel and /raceweek.',
+        title: '20 top-level slash commands',
+        text: '20 public commands cover daily sessions, calendars, results and reminders, with shortcuts for each series and variants for /standings, /channel and /raceweek.',
       },
       setup: {
         kicker: 'Setup',
@@ -187,7 +187,8 @@ export const translations = {
       ['/next', 'Next race for a selected series'],
       ['/calendar [series]', 'Full season calendar'],
       ['/schedule [series]', 'Next weekend hour-by-hour timetable'],
-      ['/result [series] [session] [event]', 'Session results for non-endurance series'],
+      ['/today', 'Today’s sessions across all supported series'],
+      ['/result [series] [season] [event] [session]', 'Session results, with an F1 season selector'],
       ['/result-endurance [series]', 'Endurance results with class filter'],
       ['/last [series]', 'Most recent completed result'],
       ['/standings', 'Championship points & classes'],
@@ -203,13 +204,14 @@ export const translations = {
     commandPage: {
       kicker: 'Reference',
       title: 'Every command, every option',
-      text: 'The reference covers 19 public commands, /next shortcuts for all 16 series and twelve /standings variants. Standings include completed rounds; after the finale, P1 is marked with a crown. Options in [brackets] are optional.',
+      text: 'The reference covers 20 public commands, /next shortcuts for all 16 series and twelve /standings variants. Standings include completed rounds; after the finale, P1 is marked with a crown. Options in [brackets] are optional.',
     },
     fullCommands: [
       { cmd: '/next series [series]', desc: 'Show the next race, countdown and round; every championship also has a direct /next shortcut.', args: 'series: choose from 16 supported championships (default F1)' },
       { cmd: '/calendar [series]', desc: 'Show the full current-season calendar, with completed rounds separated from upcoming ones.', args: 'series: optional, choose from 16 supported championships (default F1)' },
       { cmd: '/schedule [series]', desc: 'Show the timetable for the next race weekend.', args: 'series: optional, choose from 16 supported championships (default F1)' },
-      { cmd: '/result [series] [session] [event]', desc: 'Show a full qualifying, sprint or race classification. F1 and F2 results can link to adjacent sessions in the same event. The event picker lists completed 2026 F1, F2 and F3 rounds.', args: 'series: optional, any non-endurance championship (default F1) · session: last (default), race, qualifying, sprint (F1, F2, F3, MotoGP) · event: optional, F1/F2/F3 round' },
+      { cmd: '/today', desc: 'Show all available sessions scheduled today across the 16 supported series, grouped by championship and event. Dates and times follow your personal timezone, or the server timezone when you have no personal setting. Long lists use pagination; unannounced times are marked.', args: 'No options' },
+      { cmd: '/result [series] [season] [event] [session]', desc: 'Show a full qualifying, sprint or race classification. For F1, choose a season and then a completed event, including previous seasons where data is available. F2 and F3 event selection covers 2026. F1 and F2 results can link to adjacent sessions in the same event.', args: 'series: optional, any non-endurance championship (default F1) · season: optional F1 year; select an event when specifying a season · event: optional F1/F2/F3 round · session: last (default), race, qualifying, sprint (where supported)' },
       { cmd: '/result-endurance series [class] [event] [session]', desc: 'Show a full endurance classification, with optional class, round and session filters. WEC Hyperpole is available only for WEC; Hyperpole 1/2 only for Le Mans.', args: 'series: required (WEC, ELMS, ALMS, Le Mans Cup or IMSA) · class, event and session: optional; session choices depend on series and round' },
       { cmd: '/last [series]', desc: 'Show the most recent completed result; endurance series include all classes without a class question.', args: 'series: any of the 16 supported series (default f1)' },
       { cmd: '/standings f1 [type]', desc: 'Show Formula 1 (F1) championship standings.', args: 'type: drivers (default), constructors' },
@@ -355,7 +357,7 @@ export const translations = {
       demo: { label: 'Przykładowy podgląd', raceName: 'Grand Prix Las Vegas', detail: '19–21 listopada · Las Vegas · Las Vegas Strip Circuit · odliczanie do wyścigu', countdown: 'odliczanie do wyścigu', qualifying: 'Kwalifikacje: piątek', race: 'Wyścig: sobota' },
       stats: [
         { value: '16', label: 'serii w jednym bocie' },
-        { value: '19', label: 'komend slash' },
+        { value: '20', label: 'komend slash' },
         { key: 'users', value: fmt(liveStats.users, 'pl-PL'), count: liveStats.users, one: 'użytkownik*', few: 'użytkownicy*', many: 'użytkowników*' },
         { key: 'guilds', value: fmt(liveStats.guilds, 'pl-PL'), count: liveStats.guilds, one: 'serwer', few: 'serwery', many: 'serwerów' },
       ],
@@ -428,8 +430,8 @@ export const translations = {
       },
       commands: {
         kicker: 'Komendy',
-        title: '19 komend slash',
-        text: 'To 19 publicznych poleceń, w tym skróty dla poszczególnych serii oraz warianty /standings, /channel i /raceweek.',
+        title: '20 komend slash',
+        text: '20 publicznych poleceń obejmuje dzisiejsze sesje, kalendarze, wyniki i przypomnienia, ze skrótami dla poszczególnych serii oraz wariantami /standings, /channel i /raceweek.',
       },
       setup: {
         kicker: 'Konfiguracja',
@@ -500,7 +502,8 @@ export const translations = {
       ['/next', 'Następny wyścig wybranej serii'],
       ['/calendar [series]', 'Pełny kalendarz sezonu'],
       ['/schedule [series]', 'Plan godzinowy najbliższego weekendu'],
-      ['/result [seria] [sesja] [wydarzenie]', 'Wyniki sesji serii poza endurance'],
+      ['/today', 'Dzisiejsze sesje we wszystkich obsługiwanych seriach'],
+      ['/result [seria] [season] [wydarzenie] [sesja]', 'Wyniki sesji z wyborem sezonu F1'],
       ['/result-endurance [series]', 'Wyniki endurance z filtrem klas'],
       ['/last [series]', 'Ostatni ukończony wynik'],
       ['/standings', 'Punktowe klasyfikacje i klasy'],
@@ -516,13 +519,14 @@ export const translations = {
     commandPage: {
       kicker: 'Lista komend',
       title: 'Każda komenda, każda opcja',
-      text: 'Lista obejmuje 19 publicznych komend, skróty /next dla 16 serii oraz dwanaście wariantów /standings. Klasyfikacje pokazują rozegrane rundy, a po finale P1 jest oznaczone koroną. Opcje w [nawiasach] są opcjonalne.',
+      text: 'Lista obejmuje 20 publicznych komend, skróty /next dla 16 serii oraz dwanaście wariantów /standings. Klasyfikacje pokazują rozegrane rundy, a po finale P1 jest oznaczone koroną. Opcje w [nawiasach] są opcjonalne.',
     },
     fullCommands: [
       { cmd: '/next seria [seria]', desc: 'Najbli\u017cszy wy\u015bcig, odliczanie i runda; ka\u017cde mistrzostwa maj\u0105 te\u017c bezpo\u015bredni skr\u00f3t /next.', args: 'seria: wybierz spo\u015br\u00f3d 16 obs\u0142ugiwanych mistrzostw (domy\u015blnie F1)' },
       { cmd: '/calendar [seria]', desc: 'Pełny kalendarz bieżącego sezonu z oddzieleniem rozegranych rund od nadchodzących.', args: 'seria: opcjonalnie, wybierz spo\u015br\u00f3d 16 obs\u0142ugiwanych mistrzostw (domy\u015blnie F1)' },
       { cmd: '/schedule [seria]', desc: 'Harmonogram najbli\u017cszego weekendu wy\u015bcigowego.', args: 'seria: opcjonalnie, wybierz spo\u015br\u00f3d 16 obs\u0142ugiwanych mistrzostw (domy\u015blnie F1)' },
-      { cmd: '/result [seria] [sesja] [wydarzenie]', desc: 'Pe\u0142na klasyfikacja sesji kwalifikacyjnej, sprintu lub wy\u015bcigu. Wyniki F1 i F2 mog\u0105 zawiera\u0107 przyciski do s\u0105siednich sesji tego samego wydarzenia. Wyb\u00f3r wydarzenia zawiera rozegrane rundy F1, F2 i F3 z sezonu 2026.', args: 'seria: opcjonalnie, dowolna seria poza endurance (domy\u015blnie F1) \u00b7 sesja: last (domy\u015blnie), race, qualifying, sprint (F1, F2, F3, MotoGP) \u00b7 wydarzenie: opcjonalna runda F1/F2/F3' },
+      { cmd: '/today', desc: 'Pokaż wszystkie dostępne sesje zaplanowane na dziś w 16 obsługiwanych seriach, pogrupowane według mistrzostw i wydarzeń. Daty i godziny uwzględniają Twoją strefę czasową lub strefę serwera, jeśli nie masz własnego ustawienia. Długie listy mają stronicowanie, a nieogłoszone godziny są oznaczone.', args: 'Brak opcji' },
+      { cmd: '/result [seria] [season] [wydarzenie] [sesja]', desc: 'Pełna klasyfikacja kwalifikacji, sprintu lub wyścigu. Dla F1 wybierz sezon, a następnie rozegrane wydarzenie, również z poprzednich sezonów, jeśli dostępne są dane. Wybór wydarzeń F2 i F3 obejmuje sezon 2026. Wyniki F1 i F2 mogą zawierać przyciski do sąsiednich sesji tego samego wydarzenia.', args: 'seria: opcjonalnie, dowolna seria poza endurance (domyślnie F1) · season: opcjonalny rok sezonu F1; podając sezon, wybierz też wydarzenie · wydarzenie: opcjonalna runda F1/F2/F3 · sesja: last (domyślnie), race, qualifying, sprint (jeśli obsługiwana)' },
       { cmd: '/result-endurance seria [klasa] [wydarzenie] [sesja]', desc: 'Pe\u0142ne wyniki endurance z opcjonalnym filtrem klasy, rundy i sesji. Hyperpole tylko w WEC; Hyperpole 1/2 tylko dla Le Mans.', args: 'seria: wymagana (WEC, ELMS, ALMS, Le Mans Cup lub IMSA) \u00b7 klasa, wydarzenie i sesja: opcjonalne; sesje zale\u017c\u0105 od serii i rundy' },
       { cmd: '/last [seria]', desc: 'Ostatni uko\u0144czony wynik; serie d\u0142ugodystansowe pokazuj\u0105 wszystkie klasy bez pytania o klas\u0119.', args: 'seria: opcjonalnie, jedna z 16 serii (domy\u015blnie F1)' },
       { cmd: '/standings f1 [typ]', desc: 'Klasyfikacja mistrzostw Formula 1.', args: 'typ: drivers (domy\u015blnie) lub constructors' },

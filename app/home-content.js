@@ -269,7 +269,7 @@ export default function Home() {
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           {t.commands.filter(([cmd]) => {
-            if (commandFilter === 1) return /next|calendar|schedule|raceweek/.test(cmd);
+            if (commandFilter === 1) return /next|calendar|schedule|raceweek|today/.test(cmd);
             if (commandFilter === 2) return /result|last|standings/.test(cmd);
             if (commandFilter === 3) return /remind|timezone|setup|lang/.test(cmd);
             return true;

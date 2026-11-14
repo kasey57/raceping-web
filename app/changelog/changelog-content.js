@@ -7,6 +7,11 @@ import { translations } from '../i18n';
 // Keep changelog entries in English. Add major updates when they reach production.
 const entries = [
   {
+    date: '2026-11-14',
+    title: 'Today’s sessions and expanded result history',
+    body: '/today brings all available sessions scheduled for the current day across the 16 supported series into one view, grouped by championship and event. It follows your personal timezone, or the server timezone when no personal setting is saved, and paginates longer lists. Available fallback sessions are shown when a primary calendar source is incomplete. /result now accepts an optional F1 season year: choose a season, then a completed event and session to browse older results where available. Updated 2026 WEC result references include Barcelona and Monza, with class labels in endurance classifications. RacePing now has 20 public slash commands.',
+  },
+  {
     date: '2026-10-14',
     title: 'Weekly race schedules and cleaner session views',
     body: 'Members with Manage Server can use /raceweek to post every available session for selected series from Monday through Sunday; the roundup is sent each Monday at the configured time. Choose a channel, optional role ping and publication time in the bot server timezone (UTC by default); 09:00 is the default, and entering 12 means 12:00. Posts follow the server language set with /setup. /channel can also ping an optional role when automatic race results are posted. Calendar titles no longer include series emojis, and full-season calendars separate completed rounds from upcoming ones. Result views use clearer session icons and navigation between sessions under the pagination controls. Standings show rounds completed instead of highlighting the current leader, with a crown for P1 once the season is complete. /next also prefers circuit names and uses “GP” only in Formula 1 race names.',
