@@ -7,6 +7,11 @@ import { translations } from '../i18n';
 // Keep changelog entries in English. Add major updates when they reach production.
 const entries = [
   {
+    date: '2026-11-17',
+    title: 'Macau World Cup weekend added',
+    body: 'A new Macau series covers the FIA FR World Cup, F4 World Cup and GT World Cup weekend at the Macau Grand Prix, 19–22 November 2026. Its sessions appear in /schedule, /calendar, /next, /today and /raceweek, with each session labeled by its championship and shown in your timezone. Race results will follow once a verified source is available.',
+  },
+  {
     date: '2026-11-14',
     title: 'Today’s sessions and expanded result history',
     body: '/today brings all available sessions scheduled for the current day across the 16 supported series into one view, grouped by championship and event. It follows your personal timezone, or the server timezone when no personal setting is saved, and paginates longer lists. Available fallback sessions are shown when a primary calendar source is incomplete. /result now accepts an optional F1 season year: choose a season, then a completed event and session to browse older results where available. Updated 2026 WEC result references include Barcelona and Monza, with class labels in endurance classifications. RacePing now has 20 public slash commands.',
