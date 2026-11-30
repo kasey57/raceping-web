@@ -23,11 +23,11 @@ function LangToggle({ forceEnglish = false }) {
     <Link
       href={targetPath}
       aria-label={(forceEnglish ? translations.en : t).nav.langLabel}
-      className="flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-sm font-medium text-zinc-200 hover:border-white/30"
+      className="flex min-h-11 items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-sm font-medium text-zinc-200 hover:border-white/30"
     >
-      <span className={lang === 'en' ? 'text-white' : 'text-zinc-500'}>EN</span>
-      <span className="text-zinc-600">/</span>
-      <span className={lang === 'pl' ? 'text-white' : 'text-zinc-500'}>PL</span>
+      <span className={lang === 'en' ? 'text-white' : 'text-zinc-400'}>EN</span>
+      <span aria-hidden className="text-zinc-600">/</span>
+      <span className={lang === 'pl' ? 'text-white' : 'text-zinc-400'}>PL</span>
     </Link>
   );
 }
@@ -53,19 +53,19 @@ export default function Navbar({ forceEnglish = false }) {
           <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-panel shadow-lg shadow-black/20">
             <Image src={ICON_SRC} alt="RacePing" width={29} height={29} className="rounded-lg" />
           </span>
-          RacePing
+          <span className="max-[400px]:sr-only">RacePing</span>
         </Link>
         <nav className="hidden items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.025] p-1 text-sm text-zinc-300 lg:flex" aria-label="Main navigation">
           {links.map(([path, label]) => <Link key={path} href={href(path)} className="rounded-full px-3 py-2 transition hover:bg-white/[0.07] hover:text-white">{label}</Link>)}
         </nav>
         <div className="flex items-center gap-2">
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden md:block">
             <LangToggle forceEnglish={forceEnglish} />
-            <a href={INVITE_URL} className="btn-primary rounded-lg px-4 py-2 text-sm">{t.nav.cta}</a>
           </div>
+          <a href={INVITE_URL} className="btn-primary min-h-11 rounded-lg px-4 py-2 text-sm">{t.nav.cta}</a>
           <button
             type="button"
-            className="rounded-lg border border-white/15 bg-white/[0.03] px-3 py-2 text-sm text-zinc-200 lg:hidden"
+            className="min-h-11 rounded-lg border border-white/15 bg-white/[0.03] px-3 py-2 text-sm text-zinc-200 lg:hidden"
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             aria-label={menuOpen ? t.nav.closeMenu : t.nav.menu}
@@ -80,7 +80,6 @@ export default function Navbar({ forceEnglish = false }) {
           {links.map(([path, label]) => <Link key={path} href={href(path)} onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2.5 transition hover:bg-white/[0.06] hover:text-white">{label}</Link>)}
           <div className="mt-2 flex items-center justify-between gap-3 border-t border-white/10 px-3 pt-3 md:hidden">
             <LangToggle forceEnglish={forceEnglish} />
-            <a href={INVITE_URL} className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:brightness-110">{t.nav.cta}</a>
           </div>
         </div>
       </nav>}

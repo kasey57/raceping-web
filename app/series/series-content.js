@@ -13,10 +13,9 @@ const GROUPS = [
   { key: 'nascar', codes: ['NASCAR', 'O’REILLY', 'TRUCK'] },
 ];
 
-function SectionTitle({ kicker, title, text }) {
+function SectionTitle({ title, text }) {
   return (
     <div className="mx-auto mb-10 max-w-2xl text-center">
-      <p className="section-kicker">{kicker}</p>
       <h2 className="section-heading">{title}</h2>
       {text && <p className="mt-4 leading-relaxed text-zinc-400">{text}</p>}
     </div>
@@ -34,12 +33,10 @@ export default function SeriesContent() {
       <main>
         <section id="top" className="relative overflow-hidden pb-16 text-center lg:text-left">
           <div aria-hidden className="h-1 w-full bg-gradient-to-r from-brand via-red-400/70 to-transparent" />
-          <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)', backgroundSize: '44px 44px', maskImage: 'radial-gradient(ellipse 90% 80% at 40% 10%, black 25%, transparent 75%)', WebkitMaskImage: 'radial-gradient(ellipse 90% 80% at 40% 10%, black 25%, transparent 75%)' }} />
           <div aria-hidden className="pointer-events-none absolute -top-24 left-[5%] h-80 w-80 rounded-full bg-brand/20 blur-[120px]" />
           <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
             <div>
-              <p className="eyebrow">{page.hero.badge}</p>
-              <h1 className="mx-auto mt-6 max-w-3xl font-display text-4xl font-extrabold leading-[1.06] tracking-tight sm:text-6xl lg:mx-0 lg:text-7xl">
+              <h1 className="mx-auto max-w-3xl font-display text-4xl font-extrabold leading-[1.06] tracking-tight sm:text-6xl lg:mx-0 lg:text-7xl">
                 {page.hero.title1}<span className="text-brand">{page.hero.title2}</span>
               </h1>
               <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-zinc-400 lg:mx-0">{page.hero.subtitle}</p>
@@ -47,11 +44,11 @@ export default function SeriesContent() {
                 <a href={INVITE_URL} className="btn-primary">{page.hero.ctaPrimary}</a>
                 <a href="#series-list" className="btn-secondary">{page.hero.ctaSecondary}</a>
               </div>
-              <p className="mt-8 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">Formula 1 · Formula 2 · Formula 3 · Formula E · MotoGP · FIA WEC · ELMS · IMSA · NASCAR</p>
+              <p className="mt-8 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-400">Formula 1 · Formula 2 · Formula 3 · Formula E · MotoGP · FIA WEC · ELMS · IMSA · NASCAR</p>
             </div>
 
             <div className="surface-card mx-auto w-full max-w-2xl overflow-hidden text-left shadow-2xl shadow-black/50 lg:mx-0">
-              <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-3 text-xs text-zinc-500">
+              <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-3 text-xs text-zinc-400">
                 <span className="h-2.5 w-2.5 rounded-full bg-brand/80" />
                 <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
                 <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
@@ -60,12 +57,12 @@ export default function SeriesContent() {
               <div className="p-5 sm:p-6">
                 <div className="mb-5 flex items-end justify-between gap-4">
                   <div>
-                    <p className="text-xs uppercase tracking-wide text-zinc-500">{page.hero.panelLabel}</p>
+                    <p className="text-xs uppercase tracking-wide text-zinc-400">{page.hero.panelLabel}</p>
                     <h2 className="mt-1 text-xl font-bold text-white sm:text-2xl">{page.hero.panelTitle}</h2>
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="text-3xl font-extrabold text-brand">16</p>
-                    <p className="text-xs text-zinc-500">{page.hero.stat}</p>
+                    <p className="text-xs text-zinc-400">{page.hero.stat}</p>
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -75,7 +72,7 @@ export default function SeriesContent() {
                         <p className="font-semibold text-zinc-100">{category.name}</p>
                         <span className="shrink-0 rounded-full bg-brand/15 px-2.5 py-1 text-xs font-semibold text-red-300">{category.count}</span>
                       </div>
-                      <p className="mt-1 text-xs leading-relaxed text-zinc-500 sm:text-sm">{category.items}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-zinc-400 sm:text-sm">{category.items}</p>
                     </div>
                   ))}
                 </div>
@@ -85,7 +82,7 @@ export default function SeriesContent() {
         </section>
 
         <section id="series-list" className="mx-auto max-w-7xl px-4 py-16">
-          <SectionTitle kicker={page.list.kicker} title={page.list.title} text={page.list.text} />
+          <SectionTitle title={page.list.title} text={page.list.text} />
           <div className="space-y-12">
             {GROUPS.map((group) => (
               <section key={group.key} aria-labelledby={`series-${group.key}`}>

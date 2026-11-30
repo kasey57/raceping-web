@@ -66,7 +66,6 @@ export default function ChangelogPage() {
       <Navbar forceEnglish />
       <main className="mx-auto max-w-3xl px-4 py-16">
         <header className="mb-12 text-center">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-brand">{copy.kicker}</p>
           <h1 className="font-display text-3xl font-bold sm:text-4xl">{copy.title}</h1>
           <p className="mt-3 text-zinc-400">{copy.intro}</p>
         </header>

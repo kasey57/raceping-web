@@ -1,5 +1,5 @@
 import './globals.css';
-import { DM_Sans } from 'next/font/google';
+import { DM_Sans, JetBrains_Mono } from 'next/font/google';
 import Script from 'next/script';
 import { LanguageProvider } from './LanguageProvider';
 import { translations } from './i18n';
@@ -8,6 +8,14 @@ const font = DM_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-dm-sans',
+});
+
+// Monospace face for slash commands, series codes and session times.
+const mono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['500', '700'],
+  variable: '--font-mono',
+  display: 'swap',
 });
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
@@ -23,7 +31,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className={`${font.variable} bg-carbon font-sans text-zinc-100 antialiased`}>
+      <body className={`${font.variable} ${mono.variable} bg-carbon font-sans text-zinc-100 antialiased`}>
         <Script
           async
           src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
