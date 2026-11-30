@@ -58,37 +58,72 @@ const entries = [
   },
 ];
 
+const dateFormatter = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+});
+
+// Entries that share a release date, newest first (entries are already ordered).
+function groupByDate(list) {
+  const groups = [];
+  for (const entry of list) {
+    const last = groups[groups.length - 1];
+    if (last && last.date === entry.date) last.items.push(entry);
+    else groups.push({ date: entry.date, items: [entry] });
+  }
+  return groups;
+}
+
+// Highlight slash commands such as /today or /result-endurance inside release notes.
+function renderBody(text) {
+  return text.split(/(^|[\s(])(\/[a-z][a-z-]*)/g).map((part, index) => (
+    index % 3 === 2
+      ? <code key={index} className="whitespace-nowrap rounded-md border border-brand/20 bg-brand/10 px-1.5 py-0.5 font-mono text-[0.85em] text-red-200">{part}</code>
+      : part
+  ));
+}
+
 export default function ChangelogPage() {
   const copy = translations.en.changelog;
+  const groups = groupByDate(entries);
 
   return (
     <div className="min-h-screen">
       <Navbar forceEnglish />
-      <main className="mx-auto max-w-3xl px-4 py-16">
-        <header className="mb-12 text-center">
-          <h1 className="font-display text-3xl font-bold sm:text-4xl">{copy.title}</h1>
-          <p className="mt-3 text-zinc-400">{copy.intro}</p>
-        </header>
+      <main>
+        <div aria-hidden className="h-1 w-full bg-gradient-to-r from-brand via-red-400/70 to-transparent" />
+        <div className="mx-auto max-w-5xl px-4 pb-20 pt-14 sm:px-6 sm:pt-20">
+          <header className="mb-14 max-w-2xl">
+            <h1 className="hero-in font-display text-4xl font-extrabold leading-[1.06] tracking-tight sm:text-6xl">{copy.title}</h1>
+            <p className="hero-in mt-5 text-lg leading-relaxed text-zinc-400" style={{ '--d': '90ms' }}>{copy.intro}</p>
+          </header>
 
-        {entries.length > 0 ? (
-          <ol className="space-y-4">
-            {entries.map((entry) => (
-              <li key={`${entry.date}-${entry.title}`} className="rounded-xl border border-white/10 bg-panel px-5 py-5">
-                <time dateTime={entry.date} className="text-sm font-medium text-red-400">
-                  {new Intl.DateTimeFormat('en-GB', {
-                    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
-                  }).format(new Date(`${entry.date}T12:00:00Z`))}
-                </time>
-                <h2 className="mt-2 font-display text-xl font-semibold">{entry.title}</h2>
-                <p className="mt-2 leading-relaxed text-zinc-300">{entry.body}</p>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p className="rounded-xl border border-white/10 bg-panel px-5 py-6 text-center text-zinc-400">
-            {copy.empty}
-          </p>
-        )}
+          {groups.length > 0 ? (
+            <ol className="border-t border-white/10">
+              {groups.map((group, groupIndex) => (
+                <li key={group.date} className="grid gap-x-10 gap-y-3 border-b border-white/10 py-8 sm:grid-cols-[9rem_1fr] sm:py-10">
+                  <div className="sm:pt-1">
+                    <time dateTime={group.date} className="font-mono text-sm font-medium text-red-400">
+                      {dateFormatter.format(new Date(`${group.date}T12:00:00Z`))}
+                    </time>
+                    {groupIndex === 0 && (
+                      <p className="mt-2 inline-block rounded-full bg-brand/15 px-2.5 py-0.5 text-xs font-semibold text-red-300 sm:block sm:w-fit">Latest</p>
+                    )}
+                  </div>
+                  <div className="space-y-8">
+                    {group.items.map((entry) => (
+                      <article key={entry.title} className="max-w-[36rem]">
+                        <h2 className="font-display text-xl font-bold text-zinc-100 sm:text-2xl">{entry.title}</h2>
+                        <p className="mt-3 leading-relaxed text-zinc-300">{renderBody(entry.body)}</p>
+                      </article>
+                    ))}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="border-y border-white/10 py-8 text-zinc-400">{copy.empty}</p>
+          )}
+        </div>
       </main>
       <Footer forceEnglish />
     </div>
