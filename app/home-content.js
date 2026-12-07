@@ -13,8 +13,15 @@ const SERIES_GROUPS = [
   { key: 'formula', codes: ['F1', 'F2', 'F3', 'FE', 'INDYCAR'] },
   { key: 'endurance', codes: ['FIA WEC', 'ELMS', 'ALMS', 'LMC', 'IMSA'] },
   { key: 'motorcycles', codes: ['MOTOGP', 'MOTO2', 'MOTO3'] },
+];
+
+// Shown in a compact strip below the main grid (lower emphasis).
+const SECONDARY_SERIES_GROUPS = [
   { key: 'nascar', codes: ['NASCAR', 'O’REILLY', 'TRUCK'] },
 ];
+
+// Static class names so Tailwind keeps them; one column per main group on large screens.
+const SERIES_GRID_COLUMNS = { 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' };
 
 function SectionTitle({ title, text }) {
   return (
@@ -55,6 +62,53 @@ function getNextRaceDetail(race, lang, t) {
     .filter(Boolean);
 
   return parts.join(' · ');
+}
+
+async function fetchJolpicaNextRace() {
+  try {
+    const response = await fetch('https://api.jolpi.ca/ergast/f1/current/next.json?limit=1');
+    if (!response.ok) return null;
+    const data = await response.json();
+    const race = data?.MRData?.RaceTable?.Races?.[0];
+    return race?.raceName && race?.date ? race : null;
+  } catch {
+    return null;
+  }
+}
+
+const SPORTSTIMES_URL = 'https://raw.githubusercontent.com/sportstimes/f1/main/_db/f1';
+
+function toSession(iso) {
+  return iso ? { date: iso.slice(0, 10), time: iso.slice(11) } : undefined;
+}
+
+// Next race from the Sportstimes open calendar, mapped to the Jolpica race shape used by the hero card.
+async function fetchSportstimesNextRace() {
+  const now = Date.now();
+  const year = new Date().getUTCFullYear();
+  for (const season of [year, year + 1]) {
+    try {
+      const response = await fetch(`${SPORTSTIMES_URL}/${season}.json`);
+      if (!response.ok) continue;
+      const data = await response.json();
+      const race = (data?.races || []).find((item) => item?.sessions?.gp && new Date(item.sessions.gp).getTime() > now);
+      if (!race) continue;
+      const { sessions } = race;
+      return {
+        raceName: /grand prix/i.test(race.name) ? race.name : `${race.name} Grand Prix`,
+        ...toSession(sessions.gp),
+        FirstPractice: toSession(sessions.fp1),
+        SprintQualifying: toSession(sessions.sprintQualifying),
+        Sprint: toSession(sessions.sprint),
+        Qualifying: toSession(sessions.qualifying),
+        Circuit: { Location: { locality: race.location } },
+        provisional: Boolean(race.tbc),
+      };
+    } catch {
+      // Try the next season, then keep the example preview.
+    }
+  }
+  return null;
 }
 
 // Key sessions of the next F1 weekend that have a start time, in weekend order.
@@ -158,18 +212,9 @@ export default function Home() {
     let active = true;
 
     async function refreshNextRace() {
-      try {
-        const response = await fetch('https://api.jolpi.ca/ergast/f1/current/next.json?limit=1');
-        if (!response.ok) return;
-
-        const data = await response.json();
-        const race = data?.MRData?.RaceTable?.Races?.[0];
-        if (!race?.raceName || !race?.date) return;
-
-        if (active) setNextRace(race);
-      } catch {
-        // Keep the latest calendar value embedded in the page when the API is unavailable.
-      }
+      // Jolpica first; Sportstimes only when Jolpica fails or has no upcoming race (e.g. between seasons).
+      const race = await fetchJolpicaNextRace() || await fetchSportstimesNextRace();
+      if (race && active) setNextRace(race);
     }
 
     refreshNextRace();
@@ -273,7 +318,10 @@ export default function Home() {
                   })}
                 </ul>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
-                  <span>{lang === 'pl' ? 'Godziny w Twojej strefie' : 'Times in your timezone'}{viewerZone ? ` (${viewerZone})` : ''}</span>
+                  <span>
+                    {lang === 'pl' ? 'Godziny w Twojej strefie' : 'Times in your timezone'}{viewerZone ? ` (${viewerZone})` : ''}
+                    {nextRace?.provisional && (lang === 'pl' ? ' · wstępne' : ' · provisional')}
+                  </span>
                   <span className="rounded-full bg-brand/15 px-3 py-1 font-mono font-semibold text-red-300">/remindme F1</span>
                 </div>
               </>
@@ -304,7 +352,7 @@ export default function Home() {
           title={t.sections.series.title}
           text={t.sections.series.text}
         />
-        <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className={`grid gap-x-8 gap-y-10 sm:grid-cols-2 ${SERIES_GRID_COLUMNS[SERIES_GROUPS.length] || 'lg:grid-cols-4'}`}>
           {SERIES_GROUPS.map((group) => {
             const groupSeries = group.codes.map((code) => t.series.find((s) => s.code === code)).filter(Boolean);
             return (
@@ -321,6 +369,26 @@ export default function Home() {
                         <p className="font-semibold text-zinc-100">{series.name}</p>
                         <p className="mt-0.5 text-sm text-zinc-400">{t.seriesShort[series.code]}</p>
                       </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-12 border-t border-white/10 pt-6">
+          {SECONDARY_SERIES_GROUPS.map((group) => {
+            const groupSeries = group.codes.map((code) => t.series.find((s) => s.code === code)).filter(Boolean);
+            return (
+              <div key={group.key} className="flex flex-col gap-3 sm:flex-row sm:items-baseline sm:gap-8">
+                <h3 className="shrink-0 text-sm font-semibold text-zinc-400 sm:w-40">
+                  {lang === 'pl' ? 'Także' : 'Also'}: {t.seriesPage.groupNames[group.key]}
+                </h3>
+                <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                  {groupSeries.map((series) => (
+                    <li key={series.code} className="flex items-baseline gap-2">
+                      <span className="font-mono text-xs font-bold text-red-400/80">{series.code}</span>
+                      <span className="text-zinc-300">{series.name}</span>
                     </li>
                   ))}
                 </ul>
