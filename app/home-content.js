@@ -1,27 +1,102 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import FinalCTA from './FinalCTA';
 import { useLang } from './LanguageProvider';
-import { INVITE_URL, SUPPI_URL, localizedPath } from './site';
+import { BMC_URL, INVITE_URL, SUPPI_URL, localizedPath } from './site';
 import buildStats from '../stats.json';
+import { SeriesTile, seriesGroups } from './series-tiles';
 
-const SERIES_GROUPS = [
-  { key: 'formula', codes: ['F1', 'F2', 'F3', 'FE', 'INDYCAR'] },
-  { key: 'endurance', codes: ['FIA WEC', 'ELMS', 'ALMS', 'LMC', 'IMSA'] },
-  { key: 'motorcycles', codes: ['MOTOGP', 'MOTO2', 'MOTO3'] },
-];
+// Underline tabs with a count per series group. Every panel is rendered (inactive ones are hidden),
+// so the static HTML still lists all series; arrow keys, Home and End move between tabs.
+function SeriesTabs({ t }) {
+  const [active, setActive] = useState(0);
+  const [moreRight, setMoreRight] = useState(false);
+  const scrollerRef = useRef(null);
+  const groups = seriesGroups(t);
 
-// Shown in a compact strip below the main grid (lower emphasis).
-const SECONDARY_SERIES_GROUPS = [
-  { key: 'nascar', codes: ['NASCAR', 'O’REILLY', 'TRUCK'] },
-];
 
-// Static class names so Tailwind keeps them; one column per main group on large screens.
-const SERIES_GRID_COLUMNS = { 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' };
+  // Fade the right edge only while more tabs are hidden off-screen.
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return undefined;
+    const update = () => setMoreRight(scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1);
+    update();
+    scroller.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      scroller.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
+  function focusTab(index) {
+    const next = (index + groups.length) % groups.length;
+    setActive(next);
+    document.getElementById(`series-tab-${groups[next].key}`)?.focus();
+  }
+
+  function onKeyDown(event, index) {
+    const moves = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: groups.length - 1 };
+    if (!(event.key in moves)) return;
+    event.preventDefault();
+    focusTab(moves[event.key]);
+  }
+
+  return (
+    <div>
+      <div ref={scrollerRef} className={`series-tabs overflow-x-auto overflow-y-hidden border-b border-white/10 ${moreRight ? 'series-tabs--more' : ''}`}>
+        <div role="tablist" aria-label={t.sections.series.title} className="flex w-max gap-6 sm:gap-8">
+          {groups.map((group, index) => {
+            const selected = index === active;
+            return (
+              <button
+                key={group.key}
+                type="button"
+                role="tab"
+                id={`series-tab-${group.key}`}
+                aria-controls={`series-panel-${group.key}`}
+                aria-selected={selected}
+                tabIndex={selected ? 0 : -1}
+                onClick={(event) => {
+                  setActive(index);
+                  event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                }}
+                onKeyDown={(event) => onKeyDown(event, index)}
+                className={`group -mb-px flex min-h-12 shrink-0 items-center gap-2.5 border-b-2 px-0.5 pb-3 pt-2 font-display text-base font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 ${selected ? 'border-red-500 text-white' : 'border-transparent text-zinc-400 hover:border-white/25 hover:text-zinc-100'}`}
+              >
+                {t.seriesPage.groupNames[group.key]}
+                <span className={`rounded-full px-2 py-0.5 font-sans text-xs font-semibold tabular-nums ${selected ? 'bg-red-500/15 text-red-300' : 'bg-white/[0.06] text-zinc-300'}`}>
+                  {group.series.length}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {groups.map((group, index) => (
+        <div
+          key={group.key}
+          role="tabpanel"
+          id={`series-panel-${group.key}`}
+          aria-labelledby={`series-tab-${group.key}`}
+          tabIndex={0}
+          hidden={index !== active}
+          className="pt-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-400"
+        >
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {group.series.map((series) => (
+              <SeriesTile key={series.code} series={series} short={t.seriesShort[series.code]} />
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function SectionTitle({ title, text }) {
   return (
@@ -352,51 +427,8 @@ export default function Home() {
           title={t.sections.series.title}
           text={t.sections.series.text}
         />
-        <div className={`grid gap-x-8 gap-y-10 sm:grid-cols-2 ${SERIES_GRID_COLUMNS[SERIES_GROUPS.length] || 'lg:grid-cols-4'}`}>
-          {SERIES_GROUPS.map((group) => {
-            const groupSeries = group.codes.map((code) => t.series.find((s) => s.code === code)).filter(Boolean);
-            return (
-              <div key={group.key}>
-                <h3 className="mb-4 flex items-baseline justify-between gap-3 border-b border-white/10 pb-3 font-display text-lg font-bold">
-                  {t.seriesPage.groupNames[group.key]}
-                  <span className="font-sans text-sm font-medium tabular-nums text-zinc-400">{groupSeries.length}</span>
-                </h3>
-                <ul className="space-y-4">
-                  {groupSeries.map((series) => (
-                    <li key={series.code} className="grid grid-cols-[4.75rem_1fr] gap-x-3">
-                      <span className="pt-0.5 font-mono text-xs font-bold tracking-tight text-red-400">{series.code}</span>
-                      <div className="min-w-0">
-                        <p className="font-semibold text-zinc-100">{series.name}</p>
-                        <p className="mt-0.5 text-sm text-zinc-400">{t.seriesShort[series.code]}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-        </div>
-        <div className="mt-12 border-t border-white/10 pt-6">
-          {SECONDARY_SERIES_GROUPS.map((group) => {
-            const groupSeries = group.codes.map((code) => t.series.find((s) => s.code === code)).filter(Boolean);
-            return (
-              <div key={group.key} className="flex flex-col gap-3 sm:flex-row sm:items-baseline sm:gap-8">
-                <h3 className="shrink-0 text-sm font-semibold text-zinc-400 sm:w-40">
-                  {lang === 'pl' ? 'Także' : 'Also'}: {t.seriesPage.groupNames[group.key]}
-                </h3>
-                <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-                  {groupSeries.map((series) => (
-                    <li key={series.code} className="flex items-baseline gap-2">
-                      <span className="font-mono text-xs font-bold text-red-400/80">{series.code}</span>
-                      <span className="text-zinc-300">{series.name}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-        </div>
-        <p className="mt-10 text-center">
+        <SeriesTabs t={t} />
+        <p className="mt-12 text-center">
           <Link href={href('/series')} className="inline-flex min-h-11 items-center text-sm text-red-400 hover:text-red-300">{lang === 'pl' ? 'Wszystkie serie ze szczegółami →' : 'Every series in detail →'}</Link>
         </p>
       </section>
@@ -538,14 +570,25 @@ export default function Home() {
           <div id="support" className="surface-card flex flex-col items-center p-6 text-center sm:p-10">
             <h2 className="font-display text-2xl font-extrabold sm:text-3xl">{t.support.title}</h2>
             <p className="mx-auto mt-3 max-w-xl flex-1 text-zinc-400">{t.support.text}</p>
-            <a
-              href={SUPPI_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary mt-8 px-8"
-            >
-              {t.support.cta}
-            </a>
+            {/* Suppi serves supporters in Poland, Buy Me a Coffee everyone else; the visitor's likely option comes first. */}
+            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:justify-center">
+              {[
+                { href: SUPPI_URL, cta: t.support.cta, note: t.support.ctaNote, primary: lang === 'pl' },
+                { href: BMC_URL, cta: t.support.bmcCta, note: t.support.bmcNote, primary: lang !== 'pl' },
+              ].sort((a, b) => b.primary - a.primary).map((option) => (
+                <div key={option.href} className="flex flex-col items-center gap-2">
+                  <a
+                    href={option.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`${option.primary ? 'btn-primary' : 'btn-secondary'} w-full px-8 sm:w-auto`}
+                  >
+                    {option.cta}
+                  </a>
+                  <span className="text-sm text-zinc-400">{option.note}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

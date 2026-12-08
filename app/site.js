@@ -13,4 +13,6 @@ export function localizedPath(path, lang) {
 export const INVITE_URL =
   'https://discord.com/oauth2/authorize?client_id=1558550077948043345';
 
+// Suppi is for supporters in Poland; Buy Me a Coffee is for supporters abroad.
 export const SUPPI_URL = 'https://www.suppi.pl/kaseyowski';
+export const BMC_URL = 'https://buymeacoffee.com/kaseyowski';

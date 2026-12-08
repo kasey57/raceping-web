@@ -32,6 +32,16 @@ li {
   color: #fff;
 }
 
+/* Home series tabs scroll sideways on narrow screens; keep the bar thin and dark. */
+.series-tabs {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+.series-tabs--more {
+  mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+}
+
 /* Hero entrance: fade + short rise, staggered with --d. Off when the user prefers reduced motion. */
 @keyframes hero-in {
   from {

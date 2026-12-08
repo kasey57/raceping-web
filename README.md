@@ -52,6 +52,6 @@ Manual alternative: `npm run build`, then upload the contents of `out/`
 - English copy (matches the bot's docs).
 - Brand color `#e10600` (see `tailwind.config.js` → `brand`).
 - The Discord invite URL lives in `app/site.js` (`INVITE_URL`).
-- The support CTA below the contact section links to the RacePing Suppi page (`app/site.js`, `SUPPI_URL`).
+- The support CTA below the contact section links to Suppi for supporters in Poland (`SUPPI_URL`) and Buy Me a Coffee for supporters abroad (`BMC_URL`), both in `app/site.js`. The option that fits the page language comes first.
 - Hero output is a labelled example. Server membership counts are approximate totals, including bots and overlapping memberships, not unique bot users. The stats script retains the previous file if any server request fails.
 - Legal licence and commercial-use decisions require the owner's confirmation; translations do not establish a new licence.

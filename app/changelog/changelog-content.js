@@ -7,6 +7,11 @@ import { translations } from '../i18n';
 // Keep changelog entries in English. Add major updates when they reach production.
 const entries = [
   {
+    date: '2026-12-08',
+    title: 'One /result for every series, plus Indy NXT',
+    body: '/result now covers race and endurance results in a single command. Choose the series and, optionally, the season in the command options, then pick the event from a menu and the session with buttons. For endurance series, class buttons appear once you pick a round. /result-endurance has been removed because it is now part of /result. Indy NXT joins as a new supported series: /schedule shows its next race weekend and /standings indynxt shows the drivers’ championship. RacePing now supports 17 series and 19 public slash commands.',
+  },
+  {
     date: '2026-11-17',
     title: 'Macau World Cup weekend added',
     body: 'A new Macau series covers the FIA FR World Cup, F4 World Cup and GT World Cup weekend at the Macau Grand Prix, 19–22 November 2026. Its sessions appear in /schedule, /calendar, /next, /today and /raceweek, with each session labeled by its championship and shown in your timezone. Race results will follow once a verified source is available.',
@@ -73,7 +78,7 @@ function groupByDate(list) {
   return groups;
 }
 
-// Highlight slash commands such as /today or /result-endurance inside release notes.
+// Highlight slash commands such as /today or /standings indynxt inside release notes.
 function renderBody(text) {
   return text.split(/(^|[\s(])(\/[a-z][a-z-]*)/g).map((part, index) => (
     index % 3 === 2

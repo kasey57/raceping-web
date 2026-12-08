@@ -8,7 +8,7 @@ import { useLang } from '../LanguageProvider';
 import { INVITE_URL } from '../site';
 
 const EXAMPLES = [
-  { key: 'endurance', file: 'result-endurance.png', width: 522, height: 740, command: '/result-endurance' },
+  { key: 'endurance', file: 'result-endurance.png', width: 522, height: 740, command: '/result WEC' },
   { key: 'standings', file: 'standings.png', width: 268, height: 432, command: '/standings' },
   { key: 'result', file: 'result.png', width: 504, height: 631, command: '/result' },
   { key: 'last', file: 'last.png', width: 504, height: 631, command: '/last' },
