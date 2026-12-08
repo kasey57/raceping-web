@@ -1,7 +1,10 @@
 ﻿// Shared site constants (single source of truth for links and assets).
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
-export const ICON_SRC = `${BASE_PATH}/icon.png`;
+// Public files need the base path when the site is hosted under a sub-path.
+export const asset = (path) => `${BASE_PATH}${path}`;
+
+export const ICON_SRC = asset('/icon.png');
 
 export function localizedPath(path, lang) {
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
@@ -9,7 +12,7 @@ export function localizedPath(path, lang) {
   return cleanPath === '/' ? '/pl/' : `/pl${cleanPath}`;
 }
 
-// OAuth2 invite: bot + slash commands; View Channel, Send Messages, Embed Links.
+// OAuth2 invite; scopes and permissions come from the app's default install settings in the Discord developer portal.
 export const INVITE_URL =
   'https://discord.com/oauth2/authorize?client_id=1558550077948043345';
 

@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: { agentUpgrade: 'security' },
+  // globalNotFound: app/global-not-found.js renders 404.html, needed because each language has its own root layout.
+  experimental: { agentUpgrade: 'security', globalNotFound: true },
   // Static export: produces a plain `out/` folder (HTML/CSS/JS) that can be
   // uploaded to any shared hosting (cPanel/Plesk) as-is.
   output: 'export',
@@ -13,7 +14,7 @@ const nextConfig = {
   // Baked in at build time via NEXT_PUBLIC_BASE_PATH (see .github/workflows/deploy.yml).
   // Leave empty for user sites (<user>.github.io) and custom domains.
   // NOTE: NEXT_PUBLIC_* is used (not NEXT_*) so the value also reaches
-  // browser code, where image URLs are prefixed manually (see app/page.js).
+  // browser code, where image URLs are prefixed manually (see asset() in app/site.js).
   basePath: process.env.NEXT_PUBLIC_BASE_PATH || '',
 };
 

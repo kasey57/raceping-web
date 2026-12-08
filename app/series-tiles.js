@@ -38,22 +38,39 @@ export function seriesGroups(t) {
   }));
 }
 
-// One series card: large code, name, short line, optional longer note, then the bot commands.
-export function SeriesTile({ series, short, note, as: Tag = 'li' }) {
+function CommandChips({ commands, className }) {
+  return (
+    <div className={`flex flex-wrap gap-2 ${className}`}>
+      {commands.map((command) => (
+        <code key={command} className="rounded-lg border border-brand/20 bg-brand/10 px-2.5 py-1 font-mono text-xs text-red-200">{command}</code>
+      ))}
+    </div>
+  );
+}
+
+// Compact home card: code and name on one line, then the bot commands.
+export function CompactSeriesTile({ series }) {
+  const commands = SERIES_COMMANDS[series.code];
+  return (
+    <li className="surface-card surface-card-hover flex min-w-0 flex-col p-4">
+      <p className="flex min-w-0 items-baseline gap-3">
+        <span className="shrink-0 font-display text-xl font-extrabold leading-none tracking-tight text-red-400">{series.code}</span>
+        <span className="truncate text-sm font-semibold text-zinc-200">{series.name}</span>
+      </p>
+      {commands && <CommandChips commands={commands} className="mt-3" />}
+    </li>
+  );
+}
+
+// Full series card for the /series page: large code, name, optional longer note, then the bot commands.
+export function SeriesTile({ series, note, as: Tag = 'li' }) {
   const commands = SERIES_COMMANDS[series.code];
   return (
     <Tag className="surface-card surface-card-hover flex min-w-0 flex-col p-6">
       <span className="font-display text-3xl font-extrabold leading-none tracking-tight text-red-400">{series.code}</span>
       <p className="mt-5 text-lg font-bold leading-snug text-zinc-100">{series.name}</p>
-      <p className="mt-1 text-sm text-zinc-400">{short}</p>
-      {note && <p className="mt-4 text-sm leading-relaxed text-zinc-400">{note}</p>}
-      {commands && (
-        <div className="mt-auto flex flex-wrap gap-2 pt-5">
-          {commands.map((command) => (
-            <code key={command} className="rounded-lg border border-brand/20 bg-brand/10 px-2.5 py-1 font-mono text-xs text-red-200">{command}</code>
-          ))}
-        </div>
-      )}
+      {note && <p className="mt-3 text-sm leading-relaxed text-zinc-400">{note}</p>}
+      {commands && <CommandChips commands={commands} className="mt-auto pt-5" />}
     </Tag>
   );
 }

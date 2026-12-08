@@ -1,43 +1,26 @@
-'use client';
-
 import Image from 'next/image';
 import Link from 'next/link';
-import { useLang } from './LanguageProvider';
+import MobileMenu from './mobile-menu';
 import { translations } from './i18n';
 import { ICON_SRC, INVITE_URL, localizedPath } from './site';
-import { useState } from 'react';
-import { usePathname } from 'next/navigation';
 
-function LangToggle({ forceEnglish = false }) {
-  const { lang, t } = useLang();
-  const routerPath = usePathname() || '/';
-  if (forceEnglish) return null;
-  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
-  const pathname = basePath && routerPath.startsWith(basePath)
-    ? routerPath.slice(basePath.length) || '/'
-    : routerPath;
-  const isPolish = pathname === '/pl' || pathname.startsWith('/pl/');
-  const englishPath = isPolish ? pathname.slice(3) || '/' : pathname;
-  const targetPath = localizedPath(englishPath, isPolish ? 'en' : 'pl');
+// Link to the same page in the other language. `path` is the English path of the current page.
+function LangToggle({ lang, path, label }) {
   return (
     <Link
-      href={targetPath}
-      aria-label={(forceEnglish ? translations.en : t).nav.langLabel}
-      className="flex min-h-11 items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-sm font-medium text-zinc-200 hover:border-white/30"
+      href={localizedPath(path, lang === 'pl' ? 'en' : 'pl')}
+      aria-label={label}
+      className="flex min-h-11 w-fit items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-sm font-medium text-zinc-200 hover:border-white/30"
     >
       <span className={lang === 'en' ? 'text-white' : 'text-zinc-400'}>EN</span>
-      <span aria-hidden className="text-zinc-600">/</span>
+      <span aria-hidden className="text-zinc-500">/</span>
       <span className={lang === 'pl' ? 'text-white' : 'text-zinc-400'}>PL</span>
     </Link>
   );
 }
 
-export default function Navbar({ forceEnglish = false }) {
-  const { t: currentT } = useLang();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const { lang } = useLang();
-  const t = forceEnglish ? translations.en : currentT;
-  const href = (path) => localizedPath(path, forceEnglish ? 'en' : lang);
+export default function Navbar({ lang = 'en', path = '/', langToggle = true }) {
+  const t = translations[lang];
   const links = [
     ['/series', t.nav.series],
     ['/overview', t.nav.examples],
@@ -45,44 +28,27 @@ export default function Navbar({ forceEnglish = false }) {
     ['/#commands', t.nav.commands],
     ['/#faq', t.nav.faq],
     ['/#contact', t.nav.contact],
-  ];
+  ].map(([target, label]) => ({ href: localizedPath(target, lang), label }));
+  const toggle = langToggle ? <LangToggle lang={lang} path={path} label={t.nav.langLabel} /> : null;
+
   return (
     <header className="sticky top-0 z-20 border-b border-white/[0.06] bg-carbon/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <Link href={href('/')} className="flex shrink-0 items-center gap-2.5 font-bold tracking-tight">
+        <Link href={localizedPath('/', lang)} className="flex shrink-0 items-center gap-2.5 font-bold tracking-tight">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-panel shadow-lg shadow-black/20">
             <Image src={ICON_SRC} alt="RacePing" width={29} height={29} className="rounded-lg" />
           </span>
           <span className="max-[400px]:sr-only">RacePing</span>
         </Link>
-        <nav className="hidden items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.025] p-1 text-sm text-zinc-300 lg:flex" aria-label="Main navigation">
-          {links.map(([path, label]) => <Link key={path} href={href(path)} className="rounded-full px-3 py-2 transition hover:bg-white/[0.07] hover:text-white">{label}</Link>)}
+        <nav className="hidden items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.025] p-1 text-sm text-zinc-300 lg:flex" aria-label={t.nav.mainNav}>
+          {links.map((link) => <Link key={link.href} href={link.href} className="rounded-full px-3 py-2 transition hover:bg-white/[0.07] hover:text-white">{link.label}</Link>)}
         </nav>
         <div className="flex items-center gap-2">
-          <div className="hidden md:block">
-            <LangToggle forceEnglish={forceEnglish} />
-          </div>
+          {toggle && <div className="hidden md:block">{toggle}</div>}
           <a href={INVITE_URL} className="btn-primary min-h-11 rounded-lg px-4 py-2 text-sm">{t.nav.cta}</a>
-          <button
-            type="button"
-            className="min-h-11 rounded-lg border border-white/15 bg-white/[0.03] px-3 py-2 text-sm text-zinc-200 lg:hidden"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-navigation"
-            aria-label={menuOpen ? t.nav.closeMenu : t.nav.menu}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? t.nav.closeMenu : t.nav.menu}
-          </button>
+          <MobileMenu links={links} labels={{ menu: t.nav.menu, close: t.nav.closeMenu, nav: t.nav.mobileNav }} langToggle={toggle} />
         </div>
       </div>
-      {menuOpen && <nav id="mobile-navigation" className="border-t border-white/10 bg-carbon/95 px-4 py-3 lg:hidden" aria-label="Mobile navigation">
-        <div className="mx-auto flex max-w-7xl flex-col gap-1 text-sm text-zinc-300">
-          {links.map(([path, label]) => <Link key={path} href={href(path)} onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2.5 transition hover:bg-white/[0.06] hover:text-white">{label}</Link>)}
-          <div className="mt-2 flex items-center justify-between gap-3 border-t border-white/10 px-3 pt-3 md:hidden">
-            <LangToggle forceEnglish={forceEnglish} />
-          </div>
-        </div>
-      </nav>}
     </header>
   );
 }

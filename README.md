@@ -1,7 +1,7 @@
 # RacePing Web
 
 Static website for the RacePing Discord bot (Next.js 16 + React 19 + Tailwind CSS 4).
-Hosted separately from the bot — this folder is ignored by the bot repo's
+Hosted separately from the bot: this folder is ignored by the bot repo's
 `.gitignore` and is meant to live in its own repository.
 
 Landing page, full command reference and bilingual Privacy/Terms pages. Node.js 20.9+ is required; Node.js 24 is used for local verification.
@@ -26,11 +26,29 @@ that directory locally. `next start` does not serve an `output: 'export'` build.
 
 Two languages, all copy in `app/i18n.js`:
 
-- `EN` — default
-- `PL` — Polish
+- `EN`: default, pages in `app/(en)/`
+- `PL`: Polish, pages in `app/(pl)/pl/` under `/pl/`
 
-Toggle in the header (`EN / PL`). Choice persists in `localStorage`
-(`raceping-lang`); first visit follows the browser language.
+Each language group has its own root layout, so every static page ships with the
+right `<html lang>`. Page content components (`app/*-content.js`) are server
+components that take a `lang` prop; client components (`series-tabs`,
+`next-race-card`, `commands-filter`, `mobile-menu`, `analytics`) receive their
+strings as props and must not import `i18n.js`, so the browser only downloads the
+current language. The `EN / PL` link in the header points to the same page in the
+other language. The changelog is English only.
+
+## Analytics and cookies
+
+Google Analytics (`app/analytics.js`) loads only after the visitor accepts it in
+the cookie banner. The choice is stored in `localStorage`
+(`raceping-analytics-consent`); rejecting disables GA and removes the `_ga`
+cookies. "Cookie settings" in the footer reopens the banner.
+
+## 404 page
+
+`app/global-not-found.js` (enabled by `experimental.globalNotFound` in
+`next.config.js`) renders `out/404.html` in English with a short Polish block.
+`robots.txt` and `sitemap.xml` come from `app/robots.js` and `app/sitemap.js`.
 
 ## GitHub Pages
 
